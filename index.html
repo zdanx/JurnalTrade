@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Trading Disiplin</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 960px;
+        }
+        .trade-item {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr) 100px 1fr 1fr 1fr;
+            gap: 1rem;
+            align-items: center;
+        }
+        @media (max-width: 768px) {
+            .trade-item {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-100 flex flex-col min-h-screen">
+
+    <header class="bg-white shadow-md p-4 sticky top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-800">Jurnal Trading Disiplin</h1>
+            <div id="auth-info" class="flex items-center space-x-2 text-sm text-gray-600">
+                <span id="user-id" class="px-2 py-1 bg-gray-200 rounded-lg hidden md:block"></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto p-6">
+        <div id="main-content" class="bg-white p-6 rounded-2xl shadow-lg">
+
+            <!-- Formulir Jurnal Trading -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Tambahkan Entri Trading Baru</h2>
+                <form id="trading-form" class="space-y-4">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="flex flex-col">
+                            <label for="asset" class="text-sm font-medium text-gray-600">Aset</label>
+                            <select id="asset" name="asset" required class="mt-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 w-full">
+                                <option value="">Pilih Aset...</option>
+                                <option value="XAUUSD">XAUUSD (Emas)</option>
+                                <option value="EURUSD">EURUSD</option>
+                                <option value="GBPUSD">GBPUSD</option>
+                                <option value="JPYUSD">JPYUSD</option>
+                                <option value="BTCUSD">BTCUSD</option>
+                                <option value="ETHUSD">ETHUSD</option>
+                                <option value="APPL">APPL (Apple)</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="strategy" class="text-sm font-medium text-gray-600">Strategi</label>
+                            <select id="strategy" name="strategy" required class="mt-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 w-full">
+                                <option value="">Pilih Strategi...</option>
+                                <option value="Beli">Beli (Buy)</option>
+                                <option value="Jual">Jual (Sell)</option>
+                                <option value="Scalping">Scalping</option>
+                                <option value="Intraday">Intraday</option>
+                                <option value="Swing">Swing</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="flex flex-col">
+                            <label for="entry_price" class="text-sm font-medium text-gray-600">Harga Masuk</label>
+                            <input type="number" id="entry_price" name="entry_price" step="0.01" required class="mt-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="exit_price" class="text-sm font-medium text-gray-600">Harga Keluar</label>
+                            <input type="number" id="exit_price" name="exit_price" step="0.01" required class="mt-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="volume" class="text-sm font-medium text-gray-600">Volume</label>
+                            <input type="number" id="volume" name="volume" step="0.01" required class="mt-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="notes" class="text-sm font-medium text-gray-600">Catatan & Refleksi (Emosi)</label>
+                        <textarea id="notes" name="notes" rows="4" class="mt-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="chart-screenshot" class="text-sm font-medium text-gray-600">Unggah Gambar Grafik</label>
+                        <input type="file" id="chart-screenshot" name="chart-screenshot" accept="image/*" class="mt-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                        <div id="image-preview" class="mt-2 w-full max-w-sm rounded-lg overflow-hidden border border-gray-300 hidden">
+                            <img src="" alt="Pratinjau Grafik" class="w-full h-auto">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-indigo-700 transition duration-300">Simpan Entri</button>
+                </form>
+            </div>
+            
+            <!-- Ringkasan Statistik -->
+            <div class="mb-8 p-6 bg-gray-50 rounded-2xl shadow-inner">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Ringkasan Kinerja</h2>
+                <div class="grid md:grid-cols-3 gap-4 text-center">
+                    <div class="p-4 bg-white rounded-lg shadow">
+                        <div class="text-2xl font-bold text-gray-800" id="total-trades">0</div>
+                        <div class="text-sm text-gray-500">Total Trading</div>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg shadow">
+                        <div class="text-2xl font-bold text-gray-800" id="win-rate">0%</div>
+                        <div class="text-sm text-gray-500">Rasio Kemenangan</div>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg shadow">
+                        <div class="text-2xl font-bold text-gray-800" id="total-pl">Rp 0</div>
+                        <div class="text-sm text-gray-500">Total Profit/Loss</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Jurnal Trading -->
+            <div>
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Daftar Trading Anda</h2>
+                <div class="space-y-4" id="trading-list">
+                    <!-- Entri trading akan dimuat di sini oleh JavaScript -->
+                    <div id="loading" class="text-center text-gray-500">Memuat data...</div>
+                    <div id="no-data" class="text-center text-gray-500 hidden">Belum ada entri jurnal.</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal untuk pesan -->
+    <div id="message-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm text-center">
+            <p id="message-text" class="text-gray-800 mb-4"></p>
+            <button id="close-modal" class="bg-indigo-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-indigo-700">Tutup</button>
+        </div>
+    </div>
+    
+    <!-- Modal konfirmasi untuk hapus -->
+    <div id="confirm-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm text-center">
+            <p class="text-gray-800 mb-4">Apakah Anda yakin ingin menghapus entri ini?</p>
+            <div class="flex justify-center space-x-4">
+                <button id="confirm-delete" class="bg-red-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-red-700">Hapus</button>
+                <button id="cancel-delete" class="bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-md hover:bg-gray-400">Batal</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+        import { getFirestore, doc, collection, addDoc, onSnapshot, updateDoc, deleteDoc, getDocs, query, where, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+        // Atur level log untuk debugging
+        setLogLevel('debug');
+
+        // Menggunakan konfigurasi Firebase Anda untuk deployment publik.
+        // Ganti nilai-nilai ini dengan detail proyek Anda dari konsol Firebase.
+  const firebaseConfig = {
+    apiKey: "AIzaSyA5GvIT__3zSjk6yetWPSj4iycquDgNhy0",
+    authDomain: "jurnal-trading-8d679.firebaseapp.com",
+    projectId: "jurnal-trading-8d679",
+    storageBucket: "jurnal-trading-8d679.firebasestorage.app",
+    messagingSenderId: "639575606785",
+    appId: "1:639575606785:web:51087ac7cbac3ffd706200",
+    measurementId: "G-69H1XQ15HQ"
+  };
+        
+        let app, db, auth;
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+        } catch (error) {
+            console.error("Kesalahan saat menginisialisasi Firebase:", error);
+            showMessage('Kesalahan saat menginisialisasi Firebase. Pastikan konfigurasi sudah benar.');
+            document.getElementById('main-content').innerHTML = '<p class="text-center text-red-500 font-semibold">Gagal memuat aplikasi. Periksa konfigurasi Firebase Anda.</p>';
+            throw error;
+        }
+        
+        let userId = null;
+        let unsubscribe = null;
+        let selectedImageBase64 = null;
+
+        const userIdEl = document.getElementById('user-id');
+        const tradingForm = document.getElementById('trading-form');
+        const tradingListEl = document.getElementById('trading-list');
+        const loadingEl = document.getElementById('loading');
+        const noDataEl = document.getElementById('no-data');
+        const totalTradesEl = document.getElementById('total-trades');
+        const winRateEl = document.getElementById('win-rate');
+        const totalPLEl = document.getElementById('total-pl');
+        const chartScreenshotInput = document.getElementById('chart-screenshot');
+        const imagePreviewContainer = document.getElementById('image-preview');
+        const imagePreviewEl = imagePreviewContainer.querySelector('img');
+
+        const messageModal = document.getElementById('message-modal');
+        const messageText = document.getElementById('message-text');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmDeleteBtn = document.getElementById('confirm-delete');
+        const cancelDeleteBtn = document.getElementById('cancel-delete');
+
+        let tradeToDeleteId = null;
+
+        function showMessage(text) {
+            messageText.textContent = text;
+            messageModal.classList.remove('hidden');
+        }
+
+        closeModalBtn.addEventListener('click', () => {
+            messageModal.classList.add('hidden');
+        });
+
+        function showConfirmModal(tradeId) {
+            tradeToDeleteId = tradeId;
+            confirmModal.classList.remove('hidden');
+        }
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            tradeToDeleteId = null;
+        });
+
+        confirmDeleteBtn.addEventListener('click', async () => {
+            if (tradeToDeleteId) {
+                try {
+                    await deleteDoc(doc(db, `users/${userId}/trading_journal`, tradeToDeleteId));
+                    showMessage('Entri berhasil dihapus.');
+                } catch (error) {
+                    console.error("Error deleting document: ", error);
+                    showMessage('Gagal menghapus entri.');
+                } finally {
+                    confirmModal.classList.add('hidden');
+                    tradeToDeleteId = null;
+                }
+            }
+        });
+
+        function updateUI(trades) {
+            loadingEl.classList.add('hidden');
+            if (trades.length === 0) {
+                noDataEl.classList.remove('hidden');
+            } else {
+                noDataEl.classList.add('hidden');
+            }
+            
+            tradingListEl.innerHTML = '';
+            
+            let totalProfitLoss = 0;
+            let profitableTrades = 0;
+
+            trades.forEach(trade => {
+                totalProfitLoss += trade.profitLoss;
+                if (trade.profitLoss > 0) {
+                    profitableTrades++;
+                }
+
+                const profitLossText = trade.profitLoss >= 0 ? 
+                    `<span class="text-green-600 font-semibold">+ Rp ${trade.profitLoss.toFixed(2)}</span>` :
+                    `<span class="text-red-600 font-semibold">- Rp ${Math.abs(trade.profitLoss).toFixed(2)}</span>`;
+
+                const tradeItem = document.createElement('div');
+                tradeItem.className = 'p-4 bg-gray-50 rounded-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between space-y-4 md:space-y-0';
+                tradeItem.innerHTML = `
+                    <div class="flex-1 space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <h3 class="font-bold text-lg">${trade.asset}</h3>
+                            <span class="text-sm text-gray-500">${new Date(trade.date).toLocaleDateString()}</span>
+                        </div>
+                        <p class="text-gray-600">Strategi: <span class="font-medium">${trade.strategy}</span></p>
+                        <p class="text-sm text-gray-500">Harga Masuk: ${trade.entry_price}, Harga Keluar: ${trade.exit_price}</p>
+                        <p class="text-sm text-gray-500">Catatan: ${trade.notes || 'Tidak ada'}</p>
+                        ${trade.image ? `<div class="mt-4"><img src="${trade.image}" class="w-full h-auto rounded-md shadow-md" alt="Chart Screenshot"></div>` : ''}
+                    </div>
+                    <div class="flex-shrink-0 text-right md:text-left">
+                        <p class="font-semibold">P/L:</p>
+                        ${profitLossText}
+                    </div>
+                    <div class="flex-shrink-0 flex space-x-2 ml-auto md:ml-4">
+                        <button data-id="${trade.id}" class="edit-btn p-2 rounded-full hover:bg-yellow-200 transition-colors duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-5.454 5.454l1.414 1.414 4.242-4.242-1.414-1.414-4.242 4.242zM5.586 15.414L3.586 17.414 2 15.828l2.001-2.001.001.001 2.828 2.828-.793.793zM15 11l-3 3v2h2l3-3v-2z"/>
+                            </svg>
+                        </button>
+                        <button data-id="${trade.id}" class="delete-btn p-2 rounded-full hover:bg-red-200 transition-colors duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                tradingListEl.appendChild(tradeItem);
+            });
+
+            totalTradesEl.textContent = trades.length;
+            winRateEl.textContent = `${trades.length > 0 ? ((profitableTrades / trades.length) * 100).toFixed(2) : 0}%`;
+            totalPLEl.textContent = `Rp ${totalProfitLoss.toFixed(2)}`;
+
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const tradeId = e.currentTarget.dataset.id;
+                    showConfirmModal(tradeId);
+                });
+            });
+
+            document.querySelectorAll('.edit-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const tradeId = e.currentTarget.dataset.id;
+                    const trade = trades.find(t => t.id === tradeId);
+                    if (trade) {
+                        document.getElementById('asset').value = trade.asset;
+                        document.getElementById('strategy').value = trade.strategy;
+                        document.getElementById('entry_price').value = trade.entry_price;
+                        document.getElementById('exit_price').value = trade.exit_price;
+                        document.getElementById('volume').value = trade.volume;
+                        document.getElementById('notes').value = trade.notes;
+
+                        tradingForm.dataset.editId = tradeId;
+                        showMessage('Mode Edit: Ubah data di formulir dan tekan "Simpan Entri" lagi.');
+                    }
+                });
+            });
+        }
+
+        async function setupApp() {
+            // Perbaikan: Menangani error 'auth/configuration-not-found'
+            try {
+                await signInAnonymously(auth);
+            } catch (error) {
+                console.error("Kesalahan saat otentikasi anonim:", error);
+                if (error.code === 'auth/configuration-not-found') {
+                    showMessage('Kesalahan Otentikasi: Silakan aktifkan metode "Anonim" di bagian Autentikasi Firebase Anda untuk project ini.');
+                } else {
+                    showMessage('Gagal melakukan otentikasi. Aplikasi mungkin tidak dapat berfungsi.');
+                }
+                return;
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    userId = user.uid;
+                    userIdEl.textContent = `ID Pengguna: ${userId}`;
+                    userIdEl.classList.remove('hidden');
+                    
+                    if (unsubscribe) {
+                        unsubscribe();
+                    }
+
+                    const collectionPath = `users/${userId}/trading_journal`;
+                    const q = collection(db, collectionPath);
+                    unsubscribe = onSnapshot(q, (querySnapshot) => {
+                        const trades = [];
+                        querySnapshot.forEach((doc) => {
+                            trades.push({ id: doc.id, ...doc.data() });
+                        });
+                        trades.sort((a, b) => new Date(b.date) - new Date(a.date));
+                        updateUI(trades);
+                    }, (error) => {
+                        console.error("Kesalahan saat mendapatkan data:", error);
+                        showMessage('Gagal memuat data jurnal. Silakan coba lagi.');
+                    });
+                } else {
+                    userId = null;
+                    userIdEl.textContent = '';
+                    userIdEl.classList.add('hidden');
+                    tradingListEl.innerHTML = '<div class="text-center text-gray-500">Silakan login untuk melihat jurnal Anda.</div>';
+                    console.log("Pengguna keluar.");
+                }
+            });
+        }
+
+        chartScreenshotInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64 = reader.result;
+                    const maxBase64Size = 1.3 * 1024 * 1024;
+                    if (base64.length > maxBase64Size) {
+                        showMessage('Ukuran gambar terlalu besar. Ukuran maksimum adalah 1 MB.');
+                        chartScreenshotInput.value = '';
+                        imagePreviewContainer.classList.add('hidden');
+                        selectedImageBase64 = null;
+                        return;
+                    }
+                    selectedImageBase64 = base64;
+                    imagePreviewEl.src = base64;
+                    imagePreviewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreviewContainer.classList.add('hidden');
+                selectedImageBase64 = null;
+            }
+        });
+
+        tradingForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const asset = form.asset.value.trim();
+            const strategy = form.strategy.value.trim();
+            const entryPrice = parseFloat(form.entry_price.value);
+            const exitPrice = parseFloat(form.exit_price.value);
+            const volume = parseFloat(form.volume.value);
+            const notes = form.notes.value.trim();
+            const date = new Date().toISOString();
+            const profitLoss = (exitPrice - entryPrice) * volume;
+            
+            const tradeData = {
+                asset,
+                strategy,
+                entry_price: entryPrice,
+                exit_price: exitPrice,
+                volume,
+                notes,
+                date,
+                profitLoss,
+                image: selectedImageBase64
+            };
+
+            const editId = form.dataset.editId;
+            try {
+                if (editId) {
+                    const tradeRef = doc(db, `users/${userId}/trading_journal`, editId);
+                    await updateDoc(tradeRef, tradeData);
+                    showMessage('Entri berhasil diperbarui.');
+                    delete form.dataset.editId;
+                } else {
+                    const docRef = await addDoc(collection(db, `users/${userId}/trading_journal`), tradeData);
+                    showMessage('Entri berhasil ditambahkan.');
+                }
+                form.reset();
+                selectedImageBase64 = null;
+                imagePreviewContainer.classList.add('hidden');
+            } catch (error) {
+                console.error("Kesalahan saat menulis dokumen:", error);
+                showMessage('Gagal menyimpan entri. Silakan coba lagi.');
+            }
+        });
+
+        window.onload = setupApp;
+
+    </script>
+</body>
+</html>
